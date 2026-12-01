@@ -19,6 +19,7 @@ import {
   handleRequest,
   injectBaseHref,
   matchRoute,
+  relativizeRootUrls,
   readJsonBody,
   registerPanel,
   serverOrigin,
@@ -582,12 +583,47 @@ test('the preview HTML route injects the bridge and base href (loopback only)', 
   assert.equal(foreign.statusCode, 403)
 })
 
+test('a variant with document-root asset URLs still loads inside the preview', async () => {
+  const service = fakeService()
+  service.store.readText = async () => '<!DOCTYPE html><html><head><title>t</title><link rel="stylesheet" href="/site.css"></head>'
+    + '<body><img src="/assets/hero.png"><img src="assets/local.png"></body></html>'
+  const res = await call(service, { url: '/dsh-design-studio/preview/dsg-x/v/a' })
+  assert.equal(res.statusCode, 200)
+  const html = res.text()
+  assert.match(html, /<base href="\/dsh-design-studio\/preview\/dsg-x\/">/u)
+  assert.match(html, /href="site\.css"/u)
+  assert.match(html, /src="assets\/hero\.png"/u)
+  assert.match(html, /src="assets\/local\.png"/u)
+})
+
 test('injectBaseHref is idempotent and works without a head', () => {
   const withHead = injectBaseHref('<html><head><title>x</title></head><body></body></html>', '/p/')
   assert.equal(withHead, '<html><head><base href="/p/"><title>x</title></head><body></body></html>')
   assert.equal(injectBaseHref(withHead, '/other/'), withHead)
   const noHead = injectBaseHref('<!DOCTYPE html><html><body>x</body></html>', '/p/')
   assert.match(noHead, /<!DOCTYPE html><base href="\/p\/">/u)
+})
+
+test('relativizeRootUrls keeps document-root assets inside the preview base', () => {
+  const html = '<html><head><link rel="stylesheet" href="/site.css"></head><body>'
+    + '<img src="/assets/hero.png" alt="hero">'
+    + '<img src="//cdn.example.com/x.png"><img src="https://example.com/y.png">'
+    + '<a href="/">home</a><a href="/docs/">docs</a>'
+    + '<img srcset="/a.png 1x, /b.png 2x" src="/c.png">'
+    + '<style>.bg{background:url("/bg.png")}.ok{background:url(assets/local.png)}</style></body></html>'
+  const out = relativizeRootUrls(html)
+  assert.match(out, /href="site\.css"/u)
+  assert.match(out, /src="assets\/hero\.png"/u)
+  assert.match(out, /src="\/\/cdn\.example\.com\/x\.png"/u)
+  assert.match(out, /src="https:\/\/example\.com\/y\.png"/u)
+  assert.match(out, /href="\/">/u)
+  assert.match(out, /srcset="a\.png 1x, b\.png 2x"/u)
+  assert.match(out, /src="c\.png"/u)
+  assert.match(out, /url\("bg\.png"\)/u)
+  assert.match(out, /url\(assets\/local\.png\)/u)
+  assert.equal(relativizeRootUrls(''), '')
+  const withBase = '<html><head><base href="/app/"></head><body><img src="/x.png"></body></html>'
+  assert.equal(relativizeRootUrls(withBase), withBase)
 })
 
 test('preview assets resolve inside design/ and reject traversal', async (t) => {
@@ -605,6 +641,37 @@ test('preview assets resolve inside design/ and reject traversal', async (t) => 
 
   const traversal = await call(service, { url: '/dsh-design-studio/preview/dsg-x/..%2F..%2Fsecret.png' })
   assert.equal(traversal.statusCode, 404)
+})
+
+test('every design asset type a browser can render keeps its MIME type', async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), 'dsg-panel-types-'))
+  t.after(() => rm(dir, { recursive: true, force: true }))
+  const service = fakeService()
+  const files = new Map()
+  for (const [name, type] of [
+    ['hero.avif', 'image/avif'],
+    ['mark.bmp', 'image/bmp'],
+    ['icon.ico', 'image/x-icon'],
+    ['brand.woff2', 'font/woff2'],
+    ['clip.mp4', 'video/mp4'],
+  ]) {
+    const file = join(dir, name)
+    await writeFile(file, Buffer.from('bytes'))
+    files.set(name, { path: file, size: 5, mtime: 'now', type })
+  }
+  service.store.statFile = async (_id, rel) => {
+    const name = rel.replace('design/assets/', '')
+    const hit = files.get(name)
+    return hit ?? null
+  }
+  for (const [name, type] of [...files.values()].map((value) => [value.path.split(/[\\/]/u).pop(), value.type])) {
+    const res = await call(service, { url: `/dsh-design-studio/preview/dsg-x/assets/${name}` })
+    assert.equal(res.statusCode, 200, name)
+    assert.equal(res.headers['content-type'], type, name)
+    assert.equal(res.headers['x-content-type-options'], 'nosniff', name)
+  }
+  const missing = await call(service, { url: '/dsh-design-studio/preview/dsg-x/assets/nope.avif' })
+  assert.equal(missing.statusCode, 404)
 })
 
 test('the file route serves allow-listed files and forces attachments for exports', async (t) => {
