@@ -2,6 +2,20 @@
 
 本项目遵循语义化版本。所有对外接口（工具名、路由、数据目录结构、项目记录字段）在 1.x 内保持稳定。
 
+## 1.3.4
+
+修复预览 iframe 内的根相对 URL 解析，并补 avif/bmp/ico 图片格式。工具、路由、数据目录结构与项目记录字段不变。
+
+### 修复
+
+- `lib/panel.js`：新增 `relativizeRootUrls` / `stripRoot`，把 `/assets/x.png`、`url(/bg.png)`、`@import` 与 `srcset` 中的根相对地址改写为文档相对；声明了 `<base>` 的文档保持原样，协议相对与空值不动。
+- `lib/preview.js`：MIME 表补 `.bmp`。
+- `lib/panel.js`：`FILE_EXTENSIONS` 补 `.avif` / `.bmp` / `.ico`。
+
+### 验证
+
+- 单元测试 274/274 通过；真实浏览器集成 10/10。
+- `node scripts/build-client.mjs --check` 一致。
 ## 1.3.3
 
 对齐 DeepSeek Harness 0.2.2-rc.5：`engines.dsh` 提升至 `>=0.2.2-rc.5`，`SERVICE_VERSION`、面板 `VERSION` 与构建产物同步为 `1.3.3`；工具、路由、数据目录结构与项目记录字段不变。
