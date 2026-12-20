@@ -178,7 +178,7 @@ await record('package and locale JSON are valid', async () => {
   const pkg = await readJson('package.json')
   assert(pkg.name === 'dsh-design-studio', `unexpected package name ${pkg.name}`)
   assert(pkg.private === true, 'package must stay private (no npm publish in this release)')
-  assert(pkg.license === 'MIT', `unexpected license ${pkg.license}`)
+  assert(pkg.license === 'SEE LICENSE IN LICENSE', `unexpected license ${pkg.license}`)
   assert(pkg.dsh?.bundle?.patch === './cordis.patch.yml', 'missing dsh.bundle.patch')
   assert(pkg.dsh?.client?.platform === 'web', 'missing dsh.client.platform')
   const zh = await readJson('locale/zh.json')

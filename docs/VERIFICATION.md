@@ -95,7 +95,7 @@ Host 模块热重载通过 `plugin_manager set_plugin(include:dsh-design-studio,
 
 - `locale/zh.json`、`locale/en.json`：`meta.title` 设计台 / Design studio，一句话能力描述；`panel.label`
 - `icon.svg`：800+ B 原创图标（画板 + 叠放变体卡 + 钢笔尖），无文字/外链
-- `LICENSE`：MIT（Copyright 2026 YansongG-HKU）
+- `LICENSE`：MITNC-1.0（Copyright 2026 YansongG-HKU）
 - `README.md`（232 行）、`CHANGELOG.md`、`docs/DESIGN.md`：能力对照、安装、agent 工作流、10 工具参考、token schema、评分口径、导出、目录、限制、归属
 
 ## 八、限制与未覆盖
@@ -252,7 +252,7 @@ pwsh -File _tools\capture-dsh-window.ps1 -Out _artifacts\design-studio\gui-panel
 
 ## 十三、GitHub 发布与 CI（v1.3.0，2026-11-08）
 
-- 仓库：<https://github.com/YansongG-HKU/dsh-design-studio>（public，默认分支 `main`，MIT）。
+- 仓库：<https://github.com/YansongG-HKU/dsh-design-studio>（public，默认分支 `main`；v1.3.0 记录时为 MIT，2026-12-20 起为 MITNC-1.0）。
 - 首次推送：`27d3c1e`（81 files, 45,081 insertions）；随后修复 3 次 CI 暴露的问题：`7dd1819`、`37c695a`，并打 annotated tag `v1.3.0`。
 - GitHub Actions（`.github/workflows/ci.yml`，ubuntu-latest + Node 22）三次运行：
   - `42407184989` **failure**：单元测试 2 处失败 —— `awaitJob` 的 `setInterval` 被 `unref()`（工具调用挂起时 Node 认为事件循环已空，Linux/Node 22 下 Promise 永不落地）；`writeScaffold` 在 POSIX 上把 `..\escape.html` 当合法文件名（反斜杠未归一化）。

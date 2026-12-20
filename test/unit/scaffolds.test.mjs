@@ -302,11 +302,12 @@ describe('display resources', () => {
     assert.ok(svg.includes('#b4552f'), 'icon should carry the restrained accent')
   })
 
-  it('LICENSE is MIT for YansongG-HKU', async () => {
+  it('LICENSE is MITNC-1.0 for YansongG-HKU', async () => {
     const license = await readResource('LICENSE')
-    assert.match(license, /MIT License/)
+    assert.match(license, /MIT \+ NO CLAUDE License \(MITNC-1\.0\)/)
+    assert.match(license, /SPDX-License-Identifier: LicenseRef-MITNC-1\.0/)
     assert.match(license, /Copyright \(c\) 2026 YansongG-HKU/)
-    assert.match(license, /THE SOFTWARE IS PROVIDED "AS IS"/)
+    assert.match(license, /THE WORK IS PROVIDED "AS IS"/)
   })
 
   it('ships README, CHANGELOG and docs/DESIGN.md', async () => {

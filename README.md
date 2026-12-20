@@ -10,7 +10,7 @@
 - 纯 Node ESM，零第三方运行时依赖
 - 数据目录：`<DSH_HOME>/design-studio`（`DSH_HOME` 默认 `~/.dsh`）
 - 面板路由前缀：`/dsh-design-studio`，请求头 `x-dsh-design-studio: 1`
-- 许可证：MIT（Copyright (c) 2026 YansongG-HKU）
+- 许可证：[MITNC-1.0](./LICENSE)（Copyright (c) 2026 YansongG-HKU）
 
 ## 它是什么
 
@@ -388,6 +388,6 @@ v1.3.1 冻结验证：单元测试 **271/271** 通过（`client.test.mjs` 39、`
 
 ## 归属与许可证
 
-- 参考并复用了同一作者 `workspace/dsh-site-rebuild`（MIT）的 CDP/WebSocket/浏览器池与面板路由模式。
+- 参考并复用了同一作者 `workspace/dsh-site-rebuild`（MITNC-1.0）的 CDP/WebSocket/浏览器池与面板路由模式。
 - 设计判断层来自 `claude-design` skill（改编自 Jane-xiaoer/claude-design-principles，MIT），scaffolds 为 clean-room 原创实现，不复制任何真实站点。
-- 本插件以 MIT 许可证发布，见 [LICENSE](./LICENSE)。
+- 本插件以 MITNC-1.0 许可发布，见 [LICENSE](./LICENSE)。
